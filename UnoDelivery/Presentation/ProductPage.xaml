@@ -1,0 +1,206 @@
+<Page x:Class="UnoDelivery.Presentation.ProductPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="using:UnoDelivery.Presentation"
+      xmlns:models="using:UnoDelivery.Models"
+      xmlns:selectors="using:UnoDelivery.Selectors"
+      xmlns:uen="using:Uno.Extensions.Navigation.UI"
+      xmlns:utu="using:Uno.Toolkit.UI"
+      xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+      x:Name="PageRoot"
+      NavigationCacheMode="Required"
+      Background="{ThemeResource BackgroundBrush}">
+
+    <Page.Resources>
+        <selectors:ProductDataTemplateSelector x:Key="OptionsSelector">
+            <!-- CheckBox Option Template -->
+            <selectors:ProductDataTemplateSelector.CheckOptionTemplate>
+                <DataTemplate x:DataType="models:BaseOptionsItem">
+                    <Grid Padding="8,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <utu:AutoLayout Orientation="Horizontal"
+                                        Spacing="8"
+                                        VerticalAlignment="Center">
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                      VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}"
+                                       Style="{StaticResource BodyMedium}"
+                                       VerticalAlignment="Center"
+                                       Foreground="{ThemeResource OnSurfaceBrush}" />
+                        </utu:AutoLayout>
+                        <TextBlock Grid.Column="1"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource PrimaryBrush}"
+                                   Style="{StaticResource BodyMedium}">
+                            <Run Text="+$" /><Run Text="{Binding Price}" />
+                        </TextBlock>
+                    </Grid>
+                </DataTemplate>
+            </selectors:ProductDataTemplateSelector.CheckOptionTemplate>
+
+            <!-- RadioButton Option Template -->
+            <selectors:ProductDataTemplateSelector.RadioOptionTemplate>
+                <DataTemplate x:DataType="models:BaseOptionsItem">
+                    <Grid Padding="8,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <utu:AutoLayout Orientation="Horizontal"
+                                        Spacing="8"
+                                        VerticalAlignment="Center">
+                            <RadioButton GroupName="{Binding GroupName}"
+                                         IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                         VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}"
+                                       Style="{StaticResource BodyMedium}"
+                                       VerticalAlignment="Center"
+                                       Foreground="{ThemeResource OnSurfaceBrush}" />
+                        </utu:AutoLayout>
+                        <TextBlock Grid.Column="1"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource PrimaryBrush}"
+                                   Style="{StaticResource BodyMedium}">
+                            <Run Text="+$" /><Run Text="{Binding Price}" />
+                        </TextBlock>
+                    </Grid>
+                </DataTemplate>
+            </selectors:ProductDataTemplateSelector.RadioOptionTemplate>
+        </selectors:ProductDataTemplateSelector>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="0.2*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header with Product Image -->
+        <Grid>
+            <Image Stretch="UniformToFill"
+                   Source="{Binding CurrentProduct.Image}" />
+            <Grid Background="#CC000000" />
+            <TextBlock Text="{Binding CurrentProduct.Name}"
+                       Style="{StaticResource HeadlineLarge}"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Options List using nested ItemsRepeaters for grouping -->
+        <ScrollViewer Grid.Row="1"
+                      Margin="16,16,16,0">
+            <muxc:ItemsRepeater ItemsSource="{Binding Options}">
+                <muxc:ItemsRepeater.Layout>
+                    <muxc:StackLayout Orientation="Vertical"
+                                      Spacing="0" />
+                </muxc:ItemsRepeater.Layout>
+                <muxc:ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="models:OptionsGroup">
+                        <utu:AutoLayout Orientation="Vertical"
+                                        Spacing="0">
+                            <!-- Group Header -->
+                            <TextBlock Text="{Binding Name}"
+                                       Style="{StaticResource TitleMedium}"
+                                       Foreground="{ThemeResource TertiaryBrush}"
+                                       Margin="0,16,0,8" />
+                            
+                            <!-- Group Items - using ContentControl with selector -->
+                            <muxc:ItemsRepeater ItemsSource="{Binding}">
+                                <muxc:ItemsRepeater.Layout>
+                                    <muxc:StackLayout Orientation="Vertical"
+                                                      Spacing="4" />
+                                </muxc:ItemsRepeater.Layout>
+                                <muxc:ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="models:BaseOptionsItem">
+                                        <ContentControl Content="{Binding}"
+                                                        ContentTemplateSelector="{StaticResource OptionsSelector}"
+                                                        HorizontalContentAlignment="Stretch" />
+                                    </DataTemplate>
+                                </muxc:ItemsRepeater.ItemTemplate>
+                            </muxc:ItemsRepeater>
+                        </utu:AutoLayout>
+                    </DataTemplate>
+                </muxc:ItemsRepeater.ItemTemplate>
+            </muxc:ItemsRepeater>
+        </ScrollViewer>
+
+        <!-- Bottom Bar: Quantity and Add Button -->
+        <Grid Grid.Row="2"
+              Padding="16"
+              Background="{ThemeResource SurfaceBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.5*" />
+                <ColumnDefinition Width="0.5*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Quantity Selector -->
+            <Border Background="{ThemeResource SurfaceVariantBrush}"
+                    CornerRadius="8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button Padding="16,8"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Command="{Binding DataContext.DecreaseQuantityCommand, ElementName=PageRoot}"
+                            Foreground="{ThemeResource TertiaryBrush}">
+                        <FontIcon Glyph="&#xE738;"
+                                  FontSize="20" />
+                    </Button>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Quantity}"
+                               Style="{StaticResource TitleLarge}"
+                               Foreground="{ThemeResource OnSurfaceVariantBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               MinWidth="50"
+                               TextAlignment="Center" />
+
+                    <Button Grid.Column="2"
+                            Padding="16,8"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Command="{Binding DataContext.IncreaseQuantityCommand, ElementName=PageRoot}"
+                            Foreground="{ThemeResource TertiaryBrush}">
+                        <FontIcon Glyph="&#xE710;"
+                                  FontSize="20" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Add to Cart Button -->
+            <Button Grid.Column="1"
+                    Style="{StaticResource FilledButtonStyle}"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    Height="56"
+                    CornerRadius="12"
+                    Command="{Binding AddToCartCommand}">
+                <utu:AutoLayout Orientation="Horizontal"
+                                Spacing="8"
+                                HorizontalAlignment="Center">
+                    <TextBlock Text="ADD"
+                               Style="{StaticResource TitleMedium}"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TotalPrice}"
+                               Style="{StaticResource TitleMedium}"
+                               VerticalAlignment="Center" />
+                </utu:AutoLayout>
+            </Button>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,0 +1,93 @@
+<Page x:Class="UnoDelivery.Presentation.AddAddressPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="using:UnoDelivery.Presentation"
+      xmlns:uen="using:Uno.Extensions.Navigation.UI"
+      xmlns:utu="using:Uno.Toolkit.UI"
+      x:Name="PageRoot"
+      NavigationCacheMode="Required"
+      Background="{ThemeResource BackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="0.4*" />
+            <RowDefinition Height="0.6*" />
+        </Grid.RowDefinitions>
+
+        <!-- Map Section -->
+        <Grid Background="{ThemeResource SurfaceVariantBrush}">
+            <!-- Map placeholder image -->
+            <Image Source="ms-appx:///Assets/mapholder.png"
+                   Stretch="UniformToFill"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+
+            <!-- Pin icon -->
+            <FontIcon Glyph="&#xE707;"
+                      FontSize="48"
+                      Foreground="{ThemeResource TertiaryBrush}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Form Section -->
+        <Border Grid.Row="1"
+                Background="{ThemeResource SurfaceBrush}"
+                CornerRadius="24,24,0,0"
+                Margin="0,-24,0,0"
+                Padding="24,32,24,24">
+
+            <utu:AutoLayout Spacing="16">
+                <!-- Title -->
+                <TextBlock Text="Select your location"
+                           Style="{StaticResource TitleLarge}"
+                           Foreground="{ThemeResource OnSurfaceBrush}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,8" />
+
+                <!-- Search Location -->
+                <Border Background="{ThemeResource SurfaceVariantBrush}"
+                        CornerRadius="12"
+                        Padding="4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon Glyph="&#xE721;"
+                                  FontSize="16"
+                                  Foreground="{ThemeResource OnSurfaceVariantBrush}"
+                                  Margin="12,0,8,0"
+                                  VerticalAlignment="Center" />
+
+                        <TextBox Grid.Column="1"
+                                 PlaceholderText="Find a location"
+                                 Text="{Binding SearchLocation, Mode=TwoWay}"
+                                 Style="{StaticResource FilledTextBoxStyle}"
+                                 BorderThickness="0"
+                                 Background="Transparent" />
+                    </Grid>
+                </Border>
+
+                <!-- Exact Address -->
+                <TextBox PlaceholderText="Exact Address (Av., Street, Zone, Colony...)"
+                         Text="{Binding ExactAddress, Mode=TwoWay}"
+                         Style="{StaticResource FilledTextBoxStyle}" />
+
+                <!-- Address Reference -->
+                <TextBox PlaceholderText="Address Reference"
+                         Text="{Binding AddressReference, Mode=TwoWay}"
+                         Style="{StaticResource FilledTextBoxStyle}" />
+
+                <!-- Save Button -->
+                <Button Content="Save Address"
+                        Style="{StaticResource FilledButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Height="56"
+                        Margin="0,16,0,0"
+                        Command="{Binding SaveAddressCommand}" />
+            </utu:AutoLayout>
+        </Border>
+    </Grid>
+</Page>

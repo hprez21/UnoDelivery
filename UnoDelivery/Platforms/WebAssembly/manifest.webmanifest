@@ -1,0 +1,10 @@
+{
+  "background_color": "#ffffff",
+  "description": "UnoDelivery",
+  "display": "standalone",
+  "name": "UnoDelivery",
+  "short_name": "UnoDelivery",
+  "start_url": "/index.html",
+  "theme_color": "#ffffff",
+  "scope": "/"
+}
