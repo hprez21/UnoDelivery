@@ -1,4 +1,5 @@
 using Uno.Resizetizer;
+using UnoDelivery.Services;
 
 namespace UnoDelivery;
 
@@ -65,16 +66,32 @@ public partial class App : Application
                 .UseLocalization()
                 .UseHttp((context, services) =>
                 {
-#if DEBUG
-                // DelegatingHandler will be automatically injected
-                services.AddTransient<DelegatingHandler, DebugHttpHandler>();
-#endif
+                    var apiUrl = context.Configuration.GetValue<string>("ApiClient:Url") ?? "https://fakerestaurantapi.runasp.net";
+                    
+                    services.AddHttpClient<IRestaurantService, RestaurantService>(client =>
+                    {
+                        client.BaseAddress = new Uri(apiUrl);
+                    });
+                    
+                    services.AddHttpClient<IUserService, UserService>(client =>
+                    {
+                        client.BaseAddress = new Uri(apiUrl);
+                    });
+                    
+                    services.AddHttpClient<IOrderService, OrderService>(client =>
+                    {
+                        client.BaseAddress = new Uri(apiUrl);
+                    });
 
+#if DEBUG
+                    // DelegatingHandler will be automatically injected
+                    services.AddTransient<DelegatingHandler, DebugHttpHandler>();
+#endif
                 })
                 .ConfigureServices((context, services) =>
                 {
-                    // TODO: Register your services
-                    //services.AddSingleton<IMyService, MyService>();
+                    // Register auth state service as singleton
+                    services.AddSingleton<IAuthStateService, AuthStateService>();
                 })
                 .UseNavigation(ReactiveViewModelMappings.ViewModelMappings, RegisterRoutes)
             );

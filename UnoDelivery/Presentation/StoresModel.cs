@@ -1,71 +1,17 @@
+using UnoDelivery.Models.Extensions;
+using UnoDelivery.Services;
+
 namespace UnoDelivery.Presentation;
 
 public partial record StoresModel
 {
     private readonly INavigator _navigator;
+    private readonly IRestaurantService _restaurantService;
 
-    public StoresModel(INavigator navigator)
+    public StoresModel(INavigator navigator, IRestaurantService restaurantService)
     {
         _navigator = navigator;
-
-        Stores = new List<Store>
-        {
-            new Store
-            {
-                Id = 1,
-                Header = "ms-appx:///Assets/header1.jpg",
-                Logo = "ms-appx:///Assets/logo1.jpg",
-                Name = "Maugly",
-                DeliveryTime = "30 - 40 mins",
-                Minimum = 50,
-                ServiceFee = 10,
-                Rating = 4.5
-            },
-            new Store
-            {
-                Id = 2,
-                Header = "ms-appx:///Assets/header2.jpg",
-                Logo = "ms-appx:///Assets/logo2.jpg",
-                Name = "Tacos Deliciosos",
-                DeliveryTime = "1 - 3 hours",
-                Minimum = 150,
-                ServiceFee = 5,
-                Rating = 4.8
-            },
-            new Store
-            {
-                Id = 3,
-                Header = "ms-appx:///Assets/header3.jpg",
-                Logo = "ms-appx:///Assets/logo3.jpg",
-                Name = "Burgermania",
-                DeliveryTime = "15 - 30 mins",
-                Minimum = 250,
-                ServiceFee = 0,
-                Rating = 4.3
-            },
-            new Store
-            {
-                Id = 4,
-                Header = "ms-appx:///Assets/header4.jpg",
-                Logo = "ms-appx:///Assets/logo4.jpg",
-                Name = "Captain Uno",
-                DeliveryTime = "25 - 40 mins",
-                Minimum = 100,
-                ServiceFee = 25,
-                Rating = 4.6
-            },
-            new Store
-            {
-                Id = 5,
-                Header = "ms-appx:///Assets/header5.jpg",
-                Logo = "ms-appx:///Assets/logo5.jpg",
-                Name = "Uno's Kitchen",
-                DeliveryTime = "45 - 60 mins",
-                Minimum = 5,
-                ServiceFee = 18,
-                Rating = 4.3
-            },
-        };
+        _restaurantService = restaurantService;
 
         Addresses = new List<string>
         {
@@ -79,7 +25,12 @@ public partial record StoresModel
         };
     }
 
-    public List<Store> Stores { get; }
+    public IListFeed<Store> Stores => ListFeed.Async(async ct =>
+    {
+        var restaurants = await _restaurantService.GetAllRestaurantsAsync(ct);
+        return restaurants.ToStores().ToImmutableList();
+    });
+
     public List<string> Addresses { get; }
 
     public IState<string> CurrentAddress => State<string>.Value(this, () => "1888 Armbrester Drive");

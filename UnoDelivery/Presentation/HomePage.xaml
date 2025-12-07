@@ -119,6 +119,13 @@
                                      Style="{StaticResource FilledPasswordBoxStyle}" />
                     </utu:AutoLayout>
 
+                    <!-- Error Message -->
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Style="{StaticResource BodyMedium}"
+                               Foreground="{ThemeResource ErrorBrush}"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center" />
+
                     <!-- Login Button -->
                     <Button x:Name="LoginButton"
                             Content="Login"
